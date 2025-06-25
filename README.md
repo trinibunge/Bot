@@ -118,4 +118,4 @@ por los comandos del bot.
 > ninguna de las historias de usuario.
 
 > [!IMPORTANT]
-> Este bot está basado en [este tutorial](https://blog.adamstirtan.net/2023/10/create-discord-bot-in-c-and-net-part-1.html).
+> Este bot está basado en [este tutorial](https://github.com/adamstirtan/DiscordBotTutorial).
