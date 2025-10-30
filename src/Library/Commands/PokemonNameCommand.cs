@@ -36,10 +36,10 @@ public class PokemonNameCommand : ModuleBase<SocketCommandContext>
     /// Pokémon dado su identificador.
     /// </summary>
     /// <param name="id">El identificador del Pokémon a buscar.</param>
-    [Command("name")]
+    [Command("spoiler")]
     [Summary("Busca el nombre de un Pokémon por identificador usando la PokéAPI")]
     // ReSharper disable once UnusedMember.Global
-    public async Task ExecuteAsync([Remainder][Summary("ID")] int id = 0)
+    public async Task ExecuteAsync([Remainder][Summary("message")] int id = 0)
     {
         if (id <= 0)
         {
