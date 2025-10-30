@@ -23,6 +23,10 @@ public class Battle
     /// <param name="player2">El oponente.</param>
     public Battle(string player1, string player2)
     {
+        if (player1.Equals(player2, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new ApplicationException("Players cannot be the same.");
+        }
         this.Player1 = player1;
         this.Player2 = player2;
     }

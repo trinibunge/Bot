@@ -31,23 +31,31 @@ public class BattleCommand : ModuleBase<SocketCommandContext>
         [Summary("Display name del oponente, opcional")]
         string? opponentDisplayName = null)
     {
-        string displayName = CommandHelper.GetDisplayName(Context);
+        try
+        {
+            string displayName = CommandHelper.GetDisplayName(Context);
+            
+            SocketGuildUser? opponentUser = CommandHelper.GetUser(
+                Context, opponentDisplayName);
+
+            string result;
+            if (opponentUser != null)
+            {
+                result = Facade.Instance.StartBattle(displayName, opponentUser.DisplayName);
+                await Context.Message.Author.SendMessageAsync(result);
+                await opponentUser.SendMessageAsync(result);
+            }
+            else
+            {
+                result = $"No hay un usuario {opponentDisplayName}";
+            }
+
+            await ReplyAsync(result);
         
-        SocketGuildUser? opponentUser = CommandHelper.GetUser(
-            Context, opponentDisplayName);
-
-        string result;
-        if (opponentUser != null)
-        {
-            result = Facade.Instance.StartBattle(displayName, opponentUser.DisplayName);
-            await Context.Message.Author.SendMessageAsync(result);
-            await opponentUser.SendMessageAsync(result);
         }
-        else
+        catch (Exception e)
         {
-            result = $"No hay un usuario {opponentDisplayName}";
+            await ReplyAsync($"Ocurrió una excepción: {e.Message}");
         }
-
-        await ReplyAsync(result);
     }
 }
