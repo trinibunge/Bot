@@ -1,33 +1,40 @@
-﻿using Ucu.Poo.DiscordBot.Domain;
+﻿using System;
+using Ucu.Poo.DiscordBot.Domain;
 using Ucu.Poo.DiscordBot.Services;
 
-namespace Program;
-
-/// <summary>
-/// Un programa que implementa un bot de Discord.
-/// </summary>
-internal static class Program
+namespace Ucu.Poo.DiscordBot.Program
 {
     /// <summary>
-    /// Punto de entrada al programa.
+    /// Un programa que implementa un bot de Discord.
     /// </summary>
-    private static void Main()
+    internal static class Program
     {
-        // DemoFacade();
-        DemoBot();
-    }
+        /// <summary>
+        /// Punto de entrada al programa.
+        /// </summary>
+        private static void Main(string [] args)
+        {
+            if (args.Length == 0)
+            {
+                DemoFacade(args);
+            }
+            else
+            {
+                DemoBot();
+            }
+        }
 
-    private static void DemoFacade()
-    {
-        Console.WriteLine(Facade.Instance.AddTrainerToWaitingList("player"));
-        Console.WriteLine(Facade.Instance.AddTrainerToWaitingList("opponent"));
-        Console.WriteLine(Facade.Instance.GetAllTrainersWaiting());
-        Console.WriteLine(Facade.Instance.StartBattle("player", "opponent"));
-        Console.WriteLine(Facade.Instance.GetAllTrainersWaiting());
-    }
+        private static void DemoFacade(string [] args)
+        {
+            if (args.Length > 0)
+            {
+                Console.WriteLine(Facade.Instance.GetUserInfo(args[0]));
+            }
+        }
 
-    private static void DemoBot()
-    {
-        BotLoader.LoadAsync().GetAwaiter().GetResult();
+        private static void DemoBot()
+        {
+            BotLoader.LoadAsync().GetAwaiter().GetResult();
+        }
     }
 }

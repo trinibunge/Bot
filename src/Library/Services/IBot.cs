@@ -1,13 +1,15 @@
+using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Ucu.Poo.DiscordBot.Services;
-
-/// <summary>
-/// La interfaz del Bot de Discord para usar con inyección de dependencias.
-/// </summary>
-public interface IBot
+namespace Ucu.Poo.DiscordBot.Services
 {
-    Task StartAsync(ServiceProvider services);
+    /// <summary>
+    /// La interfaz del Bot de Discord para usar con inyección de dependencias.
+    /// </summary>
+    public interface IBot
+    {
+        Task StartAsync(ServiceProvider services);
 
-    Task StopAsync();
+        Task StopAsync();
+    }
 }

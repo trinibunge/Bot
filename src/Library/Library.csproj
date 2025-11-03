@@ -3,9 +3,8 @@
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <UserSecretsId>PII_DiscordBot_Demo</UserSecretsId>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
     <RootNamespace>Ucu.Poo.DiscordBot</RootNamespace>
+    <LangVersion>6</LangVersion>
   </PropertyGroup>
   
   <ItemGroup>
