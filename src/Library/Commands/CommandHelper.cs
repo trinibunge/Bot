@@ -1,53 +1,54 @@
 using Discord.Commands;
 using Discord.WebSocket;
 
-namespace Ucu.Poo.DiscordBot.Commands;
-
-public static class CommandHelper
+namespace Ucu.Poo.DiscordBot.Commands
 {
-    public static string GetDisplayName(
-        SocketCommandContext context, 
-        string? name = null)
+    public static class CommandHelper
     {
-        if (name == null)
+        public static string GetDisplayName(
+            SocketCommandContext context,
+            string name = null)
         {
-            name = context.Message.Author.Username;
-        }
-        
-        foreach (SocketGuildUser user in context.Guild.Users)
-        {
-            if (user.Username == name
-                || user.DisplayName == name
-                || user.Nickname == name
-                || user.GlobalName == name)
+            if (name == null)
             {
-                return user.DisplayName;
+                name = context.Message.Author.Username;
             }
+
+            foreach (SocketGuildUser user in context.Guild.Users)
+            {
+                if (user.Username == name
+                    || user.DisplayName == name
+                    || user.Nickname == name
+                    || user.GlobalName == name)
+                {
+                    return user.DisplayName;
+                }
+            }
+
+            return name;
         }
 
-        return name;
-    }
-
-    public static SocketGuildUser? GetUser(
-        SocketCommandContext context,
-        string? name)
-    {
-        if (name == null)
+        public static SocketGuildUser GetUser(
+            SocketCommandContext context,
+            string name)
         {
+            if (name == null)
+            {
+                return null;
+            }
+
+            foreach (SocketGuildUser user in context.Guild.Users)
+            {
+                if (user.Username == name
+                    || user.DisplayName == name
+                    || user.Nickname == name
+                    || user.GlobalName == name)
+                {
+                    return user;
+                }
+            }
+
             return null;
         }
-        
-        foreach (SocketGuildUser user in context.Guild.Users)
-        {
-            if (user.Username == name
-                || user.DisplayName == name
-                || user.Nickname == name
-                || user.GlobalName == name)
-            {
-                return user;
-            }
-        }
-
-        return null;
     }
 }

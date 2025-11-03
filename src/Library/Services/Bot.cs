@@ -1,81 +1,99 @@
+using System;
 using System.Reflection;
+using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Discord;
 using Discord.Commands;
 using Discord.WebSocket;
+using Ucu.Poo.DiscordBot.Domain;
 
-namespace Ucu.Poo.DiscordBot.Services;
-
-/// <summary>
-/// Esta clase implementa el bot de Discord.
-/// </summary>
-public class Bot : IBot
+namespace Ucu.Poo.DiscordBot.Services
 {
-    private ServiceProvider? serviceProvider;
-    private readonly ILogger<Bot> logger;
-    private readonly IConfiguration configuration;
-    private readonly DiscordSocketClient client;
-    private readonly CommandService commands;
-
-    public Bot(ILogger<Bot> logger, IConfiguration configuration)
+    /// <summary>
+    /// Esta clase implementa el bot de Discord.
+    /// </summary>
+    public class Bot : IBot
     {
-        this.logger = logger;
-        this.configuration = configuration;
+        private ServiceProvider serviceProvider;
+        private readonly ILogger<Bot> logger;
+        private readonly IConfiguration configuration;
+        private readonly DiscordSocketClient client;
+        private readonly CommandService commands;
 
-        DiscordSocketConfig config = new()
+        public Bot(ILogger<Bot> logger, IConfiguration configuration)
         {
-            AlwaysDownloadUsers = true,
-            GatewayIntents = 
-                GatewayIntents.AllUnprivileged
-                | GatewayIntents.MessageContent/*
-                | GatewayIntents.GuildMembers*/
-        };
+            this.logger = logger;
+            this.configuration = configuration;
 
-        client = new DiscordSocketClient(config);
-        commands = new CommandService();
-    }
+            DiscordSocketConfig config = new DiscordSocketConfig()
+            {
+                AlwaysDownloadUsers = true,
+                GatewayIntents =
+                    GatewayIntents.AllUnprivileged
+                    | GatewayIntents.MessageContent
+            };
 
-    public async Task StartAsync(ServiceProvider services)
-    {
-        string discordToken = configuration["DiscordToken"] ?? throw new Exception("Falta el token");
-
-        logger.LogInformation("Iniciando el con token {Token}", discordToken);
-        
-        serviceProvider = services;
-
-        await commands.AddModulesAsync(Assembly.GetExecutingAssembly(), serviceProvider);
-
-        await client.LoginAsync(TokenType.Bot, discordToken);
-        await client.StartAsync();
-
-        client.MessageReceived += HandleCommandAsync;
-    }
-
-    public async Task StopAsync()
-    {
-        logger.LogInformation("Finalizando");
-        await client.LogoutAsync();
-        await client.StopAsync();
-    }
-
-    private async Task HandleCommandAsync(SocketMessage arg)
-    {
-        if (arg is not SocketUserMessage message || message.Author.IsBot)
-        {
-            return;
+            client = new DiscordSocketClient(config);
+            commands = new CommandService();
         }
-        
-        int position = 0;
-        bool messageIsCommand = message.HasCharPrefix('!', ref position);
 
-        if (messageIsCommand)
+        public async Task StartAsync(ServiceProvider services)
         {
-            await commands.ExecuteAsync(
-                new SocketCommandContext(client, message),
-                position,
+            string discordToken = configuration["DiscordToken"];
+            if (discordToken == null)
+            {
+                throw new Exception("Falta el token");
+            }
+            
+            string firstAdmin = configuration["FirstAdmin"];
+            if (string.IsNullOrEmpty(firstAdmin))
+            {
+                throw new InvalidOperationException("Falta el primer usuario");
+            }
+
+            UsersRepository.FirstAdmin = firstAdmin;
+
+            logger.LogInformation($"Iniciando el con token {discordToken}");
+            logger.LogInformation($"El primer administrador será {firstAdmin}");
+
+            serviceProvider = services;
+
+            await commands.AddModulesAsync(Assembly.GetExecutingAssembly(),
                 serviceProvider);
+
+            await client.LoginAsync(TokenType.Bot, discordToken);
+            await client.StartAsync();
+
+            client.MessageReceived += HandleCommandAsync;
+        }
+
+        public async Task StopAsync()
+        {
+            logger.LogInformation("Finalizando");
+            await client.LogoutAsync();
+            await client.StopAsync();
+        }
+
+        private async Task HandleCommandAsync(SocketMessage arg)
+        {
+            var message = arg as SocketUserMessage;
+            if (message == null || message.Author.IsBot)
+            {
+                return;
+            }
+
+            int position = 0;
+            bool messageIsCommand = message.HasCharPrefix('!', ref position);
+
+            if (messageIsCommand)
+            {
+                await commands.ExecuteAsync(
+                    new SocketCommandContext(client, message),
+                    position,
+                    serviceProvider);
+            }
         }
     }
 }

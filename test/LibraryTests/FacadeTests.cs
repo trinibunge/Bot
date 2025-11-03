@@ -1,118 +1,101 @@
-namespace Ucu.Poo.DiscordBot.Domain.Tests;
+using System;
+using System.Reflection;
+using Moq;
+using NUnit.Framework;
+using Ucu.Poo.DiscordBot.Domain;
 
-public class FacadeTests
+namespace Ucu.Poo.DiscordBot.Tests
 {
-    [TearDown]
-    public void TearDown()
+    [TestFixture]
+    public class FacadeTests
     {
-        Facade.Reset();
-    }
-    
-    [Test]
-    public void AddTrainerToWaitingList_WhenTrainerWasNotAdded_ReturnsAdded()
-    {
-        string result = Facade.Instance.AddTrainerToWaitingList("user");
-        
-        Assert.That(result, Is.EqualTo("user agregado a la lista de espera"));
-    }
-    
-    [Test]
-    public void AddTrainerToWaitingList_WhenTrainerWasAdded_ReturnsExisting()
-    {
-        Facade.Instance.AddTrainerToWaitingList("user");
-        
-        string result = Facade.Instance.AddTrainerToWaitingList("user");
-        
-        Assert.That(result, Is.EqualTo("user ya está en la lista de espera"));
-    }
-    
-    [Test]
-    public void RemoveTrainerFromWaitingList_WhenTrainerWasAdded_ReturnsRemoved()
-    {
-        Facade.Instance.AddTrainerToWaitingList("user");
-        
-        string result = Facade.Instance.RemoveTrainerFromWaitingList("user");
-        
-        Assert.That(result, Is.EqualTo("user removido de la lista de espera"));
-    }
-    
-    [Test]
-    public void RemoveTrainerFromWaitingList_WhenTrainerWasNotAdded_ReturnsNotAdded()
-    {
-        string result = Facade.Instance.RemoveTrainerFromWaitingList("user");
-        
-        Assert.That(result, Is.EqualTo("user no está en la lista de espera"));
-    }
+        [Test]
+        public void Instance_ReturnsSameSingletonInstance()
+        {
+            var f1 = Facade.Instance;
+            var f2 = Facade.Instance;
 
-    [Test]
-    public void TrainerIsWaiting_WhenNotAdded_ReturnsNotWaiting()
-    {
-        string result = Facade.Instance.TrainerIsWaiting("user");
-        
-        Assert.That(result, Is.EqualTo("user no está esperando"));
-    }
-    
-    [Test]
-    public void TrainerIsWaiting_WhenAdded_ReturnsWaiting()
-    {
-        Facade.Instance.AddTrainerToWaitingList("user");
-        
-        string result = Facade.Instance.TrainerIsWaiting("user");
-        
-        Assert.That(result, Is.EqualTo("user está esperando"));
-    }
+            Assert.That(f1, Is.SameAs(f2));
+        }
 
-    [Test]
-    public void GetAllTrainersWaiting_WhenNobodyIsWaiting_ReturnsNobodyIsWaiting()
-    {
-        string result = Facade.Instance.GetAllTrainersWaiting();
-        
-        Assert.That(result, Is.EqualTo("No hay nadie esperando"));
-    }
-    
-    [Test]
-    public void GetAllTrainersWaiting_WhenSomebodyIsWaiting_ReturnsSomebody()
-    {
-        Facade.Instance.AddTrainerToWaitingList("user");
-        
-        string result = Facade.Instance.GetAllTrainersWaiting();
-        
-        Assert.That(result, Does.Contain("user"));
-    }
+        [Test]
+        public void GetUserInfo_WhenUserNotFound_ReturnsNotFoundMessage()
+        {
+            Mock<IUsersRepository> mockedRepository;
+            var facade = CreateFacadeWithMockRepo(out mockedRepository);
+            mockedRepository.Setup(r => r.Find("Test")).Returns((User)null);
 
-    [Test]
-    public void StartBattle_WhenNoOpponentAndNobodyIsWaiting_ReturnsNobodyIsWaiting()
-    {
-        string result = Facade.Instance.StartBattle("user", null);
-        
-        Assert.That(result, Is.EqualTo("No hay nadie esperando"));
-    }
+            var actual = facade.GetUserInfo("Test");
 
-    [Test]
-    public void StartBattle_WhenOpponentButIsNotWaiting_ReturnsNotWaiting()
-    {
-        string result = Facade.Instance.StartBattle("user", "opponent");
-        
-        Assert.That(result, Is.EqualTo("opponent no está esperando"));
-    }
+            Assert.That(actual, Is.EqualTo("El usuario de Discord 'Test' no es usuario de esta aplicación."));
+            mockedRepository.Verify(r => r.Find("Test"), Times.Once);
+        }
 
-    [Test]
-    public void StartBattle_WhenNoOpponentButOneWaiting_ReturnsBattleWithWaiting()
-    {
-        Facade.Instance.AddTrainerToWaitingList("opponent");
-        
-        string result = Facade.Instance.StartBattle("user", null);
-        
-        Assert.That(result, Is.EqualTo("Comienza user vs opponent"));
-    }
+        [Test]
+        public void GetUserInfo_WhenUserExistsWithoutRoles_FormatsEmptyRoles()
+        {
+            Mock<IUsersRepository> mockedRepository;
+            var facade = CreateFacadeWithMockRepo(out mockedRepository);
+            var user = new User("Test"); // sin roles
+            mockedRepository.Setup(r => r.Find("Test")).Returns(user);
 
-    [Test]
-    public void StartBattle_WhenOpponentWaiting_ReturnsBattleWithOpponent()
-    {
-        Facade.Instance.AddTrainerToWaitingList("opponent");
-        
-        string result = Facade.Instance.StartBattle("user", "opponent");
-        
-        Assert.That(result, Is.EqualTo("Comienza user vs opponent"));
+            var actual = facade.GetUserInfo("Test");
+
+            Assert.That(actual, Is.EqualTo("El usuario 'Test' tiene los roles '' en esta aplicación."));
+            mockedRepository.Verify(r => r.Find("Test"), Times.Once);
+        }
+
+        [Test]
+        public void GetUserInfo_WhenUserExistsWithRoles_ListsCommaSeparatedRoleNames()
+        {
+            Mock<IUsersRepository> mockedRepository;
+            var facade = CreateFacadeWithMockRepo(out mockedRepository);
+            var user = new User("Test");
+            user.AddRole(Role.Admin);
+            user.AddRole(Role.User);
+            mockedRepository.Setup(r => r.Find("Test")).Returns(user);
+
+            var actual = facade.GetUserInfo("Test");
+
+            Assert.That(actual, Is.EqualTo("El usuario 'Test' tiene los roles 'Admin, User' en esta aplicación."));
+            mockedRepository.Verify(r => r.Find("Test"), Times.Once);
+        }
+
+        [Test]
+        public void GetUserInfo_UsesRoleToStringInJoin()
+        {
+            Mock<IUsersRepository> mockedRepository;
+            var facade = CreateFacadeWithMockRepo(out mockedRepository);
+            var user = new User("Test");
+            user.AddRole(Role.User);
+            mockedRepository.Setup(r => r.Find("Test")).Returns(user);
+
+            var actual = facade.GetUserInfo("Test");
+
+            Assert.That(actual, Does.Contain(Role.User.Name));
+            mockedRepository.Verify(r => r.Find("Test"), Times.Once);
+        }
+
+        // Helper: crea una instancia de Facade inyectando un mock de UsersRepository
+        private static Facade CreateFacadeWithMockRepo(out Mock<IUsersRepository> mockedRepository)
+        {
+            mockedRepository = new Mock<IUsersRepository>(MockBehavior.Strict);
+
+            var facadeType = typeof(Facade);
+            
+            var instanceProp = facadeType.GetProperty("Instance", BindingFlags.Public | BindingFlags.Static);
+            var facadeInstance = instanceProp.GetValue(null);
+
+            if (facadeInstance == null)
+            {
+                facadeInstance = Facade.Instance;
+            }
+
+            var repoField = facadeType.GetField("usersRepository", BindingFlags.NonPublic | BindingFlags.Instance);
+            Assert.That(repoField, Is.Not.Null, "No se encontró el campo privado usersRepository en Facade.");
+            repoField.SetValue(facadeInstance, mockedRepository.Object);
+
+            return (Facade)facadeInstance;
+        }
     }
 }
