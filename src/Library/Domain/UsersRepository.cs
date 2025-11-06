@@ -1,5 +1,11 @@
+using System;
+using System.Reflection;
 using System.Collections.Generic;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+
 using Ucu.Poo.DiscordBot.Services;
+
 
 namespace Ucu.Poo.DiscordBot.Domain
 {
@@ -25,18 +31,34 @@ namespace Ucu.Poo.DiscordBot.Domain
         /// </summary>
         IReadOnlyCollection<User> AllUsers { get; }
     }
-    
+
     /// <summary>
     /// Un repositorio de usuarios <see cref="User"/>.
     /// </summary>
     public class UsersRepository : IUsersRepository
     {
-        /// <summary>
-        /// Obtiene o establece el nombre de usuario de Discord del primer
-        /// administrador.
-        /// </summary>
-        public static string FirstAdmin { get; set; }
-        
+        private void AddFirstAdmin()
+        {
+            var configuration = new ConfigurationBuilder()
+                .AddUserSecrets(Assembly.GetExecutingAssembly())
+                .Build();
+
+            var serviceProvider = new ServiceCollection()
+                .AddSingleton<IConfiguration>(configuration)
+                .BuildServiceProvider();
+
+            string firstAdminName = configuration["FirstAdmin"];
+            if (string.IsNullOrEmpty(firstAdminName))
+            {
+                throw new InvalidOperationException("Falta el primer administrador.");
+            }
+
+            User firstAdmin = new User(firstAdminName);
+            firstAdmin.AddRole(Role.Admin);
+            firstAdmin.AddRole(Role.User);
+            this.users.Add(firstAdmin);
+        }
+
         /// <summary>
         /// Inicializa una nueva instancia de esta clase. Agrega el primer
         /// <see cref="User"/> que es un administrador, para que luego ese
@@ -46,14 +68,11 @@ namespace Ucu.Poo.DiscordBot.Domain
         /// </summary>
         public UsersRepository()
         {
-            User firstAdmin = new User(FirstAdmin);
-            firstAdmin.AddRole(Role.Admin);
-            firstAdmin.AddRole(Role.User);
-            this.users.Add(firstAdmin);
+            this.AddFirstAdmin();
         }
 
         private List<User> users = new List<User>();
-        
+
         /// <inheritdoc/>
         public User Find(string userName)
         {

@@ -46,17 +46,8 @@ namespace Ucu.Poo.DiscordBot.Services
             {
                 throw new Exception("Falta el token");
             }
-            
-            string firstAdmin = configuration["FirstAdmin"];
-            if (string.IsNullOrEmpty(firstAdmin))
-            {
-                throw new InvalidOperationException("Falta el primer usuario");
-            }
-
-            UsersRepository.FirstAdmin = firstAdmin;
 
             logger.LogInformation($"Iniciando el con token {discordToken}");
-            logger.LogInformation($"El primer administrador será {firstAdmin}");
 
             serviceProvider = services;
 
