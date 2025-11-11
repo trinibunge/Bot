@@ -1,7 +1,0 @@
-<map id="Ucu.Poo.DiscordBot.Domain.IUsersRepository.Find" name="Ucu.Poo.DiscordBot.Domain.IUsersRepository.Find">
-<area shape="rect" id="Node000001" title="Busca un usuario User en el repositorio que tenga el nombre de usuario de Discord provisto...." alt="" coords="516,5,710,46"/>
-<area shape="rect" id="Node000002" href="$classUcu_1_1Poo_1_1DiscordBot_1_1Domain_1_1Facade.html#aceeadf5bc853774542e00b3f1030bb58" title="Devuelve información del usuario cuyo nombre de usuario en Discord se recibe como parámetro." alt="" coords="274,5,468,46"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="500,28,468,28,468,23,500,23"/>
-<area shape="rect" id="Node000003" href="$classUcu_1_1Poo_1_1DiscordBot_1_1Commands_1_1UserInfoCommand.html#aec27fe9c89aca9842db48e7bbc0fc3ab" title="Implementa el comando &#39;userinfo&#39;, alias &#39;who&#39; o &#39;whois&#39; del bot." alt="" coords="5,5,226,46"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="258,28,226,28,226,23,258,23"/>
-</map>
